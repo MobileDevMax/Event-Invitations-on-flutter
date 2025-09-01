@@ -1,0 +1,168 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(InvitationApp());
+
+class InvitationApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Event Invitations',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: InvitationHomePage(),
+    );
+  }
+}
+
+class Invitation {
+  final String eventName;
+  final String date;
+  final String location;
+  final String description;
+
+  Invitation({
+    required this.eventName,
+    required this.date,
+    required this.location,
+    required this.description,
+  });
+}
+
+class InvitationHomePage extends StatefulWidget {
+  @override
+  _InvitationHomePageState createState() => _InvitationHomePageState();
+}
+
+class _InvitationHomePageState extends State<InvitationHomePage> {
+  final _formKey = GlobalKey<FormState>();
+
+  final _eventNameController = TextEditingController();
+  final _dateController = TextEditingController();
+  final _locationController = TextEditingController();
+  final _descriptionController = TextEditingController();
+
+  List<Invitation> invitations = [];
+
+  void _addInvitation() {
+    if (_formKey.currentState!.validate()) {
+      final newInvitation = Invitation(
+        eventName: _eventNameController.text,
+        date: _dateController.text,
+        location: _locationController.text,
+        description: _descriptionController.text,
+      );
+
+      setState(() {
+        invitations.add(newInvitation);
+        _clearForm();
+      });
+    }
+  }
+
+  void _clearForm() {
+    _eventNameController.clear();
+    _dateController.clear();
+    _locationController.clear();
+    _descriptionController.clear();
+  }
+
+  @override
+  void dispose() {
+    _eventNameController.dispose();
+    _dateController.dispose();
+    _locationController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        appBar: AppBar(
+          title: Text('Create Event Invitations'),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              Form(
+                key: _formKey,
+                child: Expanded(
+                  child: ListView(
+                    children: [
+                      TextFormField(
+                        controller: _eventNameController,
+                        decoration: InputDecoration(labelText: 'Event Name'),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter event name';
+                          }
+                          return null;
+                        },
+                      ),
+                      TextFormField(
+                        controller: _dateController,
+                        decoration: InputDecoration(labelText: 'Date'),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter date';
+                          }
+                          return null;
+                        },
+                      ),
+                      TextFormField(
+                        controller: _locationController,
+                        decoration: InputDecoration(labelText: 'Location'),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter location';
+                          }
+                          return null;
+                        },
+                      ),
+                      TextFormField(
+                        controller: _descriptionController,
+                        decoration: InputDecoration(labelText: 'Description'),
+                        maxLines: 3,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter description';
+                          }
+                          return null;
+                        },
+                      ),
+                      SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: _addInvitation,
+                        child: Text('Send Invitation'),
+                      ),
+                      SizedBox(height: 20),
+                      Text(
+                        'Invitations List:',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      Divider(),
+                      ...invitations.map((invitation) => Card(
+                            child: ListTile(
+                              title: Text(invitation.eventName),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Date: ${invitation.date}'),
+                                  Text('Location: ${invitation.location}'),
+                                  Text('Description: ${invitation.description}'),
+                                ],
+                              ),
+                            ),
+                          )),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ));
+  }
+}
